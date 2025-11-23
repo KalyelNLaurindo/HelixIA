@@ -1,0 +1,6 @@
+# Output directory
+# Structure:
+# - models/ : Trained models
+# - checkpoints/ : Training checkpoints
+# - reports/ : Evaluation reports
+

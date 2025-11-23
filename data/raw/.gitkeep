@@ -1,0 +1,4 @@
+# Raw data directory
+# Stores unprocessed data from Hunter agent
+# Formats: JSONL, text, HTML
+

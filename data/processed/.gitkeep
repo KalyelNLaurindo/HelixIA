@@ -1,0 +1,4 @@
+# Processed data directory
+# Stores cleaned and processed data from Alchemist agent
+# Formats: JSONL (preferred), Parquet (for large volumes)
+

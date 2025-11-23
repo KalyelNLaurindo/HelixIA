@@ -1,0 +1,6 @@
+# Data directory structure
+# This directory contains:
+# - raw/ : Raw collected data
+# - processed/ : Cleaned and processed data
+# - output/ : Models, checkpoints, and reports
+

@@ -23,6 +23,47 @@ services:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - helixia-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helixia"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - helixia-net
+    environment:
+      MONGO_INITDB_DATABASE: helixia
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    networks:
+      - helixia-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
 
   # --- Core Services ---
   api:
@@ -36,9 +77,16 @@ services:
     environment:
       - REDIS_URL=redis://redis:6379/0
       - DATABASE_URL=postgresql://helixia:dev_password@postgres:5432/helixia_db
+      - MONGODB_URL=mongodb://mongodb:27017/
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MINIO_SECURE=false
     depends_on:
       - redis
       - postgres
+      - mongodb
+      - minio
     networks:
       - helixia-net
 
@@ -73,3 +121,5 @@ networks:
 volumes:
   redis_data:
   postgres_data:
+  mongodb_data:
+  minio_data:
