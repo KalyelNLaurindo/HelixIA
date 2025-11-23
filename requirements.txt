@@ -1,41 +1,47 @@
-# Core
-pydantic>=2.0.0
-requests>=2.31.0
-pyyaml>=6.0
-python-dotenv>=1.0.0
-jinja2>=3.1.0
+# Core Dependencies (Updated 2025-11-23)
+pydantic>=2.10.0
+requests>=2.32.0
+pyyaml>=6.0.2
+python-dotenv>=1.0.1
+jinja2>=3.1.4
 
-# API
-fastapi>=0.109.0
-uvicorn[standard]>=0.27.0
-httpx>=0.25.0
+# API Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+httpx>=0.28.0
 
-# Agents - Hunter
-scrapy>=2.11.0
-playwright>=1.41.0
-beautifulsoup4>=4.12.0
-trafilatura>=1.6.0
-lxml_html_clean>=0.1.0
+# Web Scraping & Data Collection
+scrapy>=2.12.0
+playwright>=1.49.0
+beautifulsoup4>=4.12.3
+trafilatura>=1.13.0
+lxml_html_clean>=0.4.0
 
-# Agents - Alchemist
-pandas>=2.2.0
-numpy>=1.26.0
-presidio-analyzer>=2.2.0
-presidio-anonymizer>=2.2.0
+# Data Processing
+pandas>=2.2.3
+numpy>=2.2.0
+presidio-analyzer>=2.2.358
+presidio-anonymizer>=2.2.358
 
-# Agents - Trainer/Smith
-torch>=2.2.0
-transformers>=4.37.0
-accelerate>=0.27.0
+# Machine Learning & Training
+torch>=2.5.0
+transformers>=4.47.0
+accelerate>=1.2.0
+# deepspeed>=0.16.0; sys_platform == "linux"  # Windows não suporta
 
-# Agents - Critic
-# lm-eval>=0.4.0
+# Model Evaluation
+# lm-eval>=0.4.5  # Opcional
 
-# Infrastructure & Utils
-redis>=5.0.0
-psycopg2-binary>=2.9.0
-prometheus-client>=0.19.0
+# Infrastructure & Database
+redis>=5.2.0
+psycopg2-binary>=2.9.10
+prometheus-client>=0.21.0
 
 # Testing
-pytest>=7.4.0
-pytest-asyncio>=0.21.0
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+
+# Development Tools
+black>=24.10.0
+ruff>=0.8.0
+mypy>=1.13.0
