@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # --- Infrastructure ---
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - helixia-net
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: helixia
+      POSTGRES_PASSWORD: dev_password
+      POSTGRES_DB: helixia_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - helixia-net
+
+  # --- Core Services ---
+  api:
+    build: .
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=postgresql://helixia:dev_password@postgres:5432/helixia_db
+    depends_on:
+      - redis
+      - postgres
+    networks:
+      - helixia-net
+
+  # --- Agents (Uncomment to enable) ---
+  
+  # hunter:
+  #   build: .
+  #   command: python -m agents.hunter
+  #   volumes:
+  #     - .:/app
+  #     - ./data:/app/data
+  #   depends_on:
+  #     - redis
+  #   networks:
+  #     - helixia-net
+
+  # loopmaster:
+  #   build: .
+  #   command: python -m agents.loopmaster
+  #   volumes:
+  #     - .:/app
+  #   depends_on:
+  #     - redis
+  #     - api
+  #   networks:
+  #     - helixia-net
+
+networks:
+  helixia-net:
+    driver: bridge
+
+volumes:
+  redis_data:
+  postgres_data:

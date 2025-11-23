@@ -1,0 +1,57 @@
+{
+  "train_batch_size": {{ train_batch_size }},
+  "train_micro_batch_size_per_gpu": {{ micro_batch_size }},
+  "gradient_accumulation_steps": {{ gradient_accumulation_steps }},
+  "steps_per_print": {{ steps_per_print | default(100) }},
+  "gradient_clipping": {{ gradient_clipping | default(1.0) }},
+  "zero_optimization": {
+    "stage": {{ zero_stage }},
+    {% if zero_stage >= 2 %}
+    "contiguous_gradients": true,
+    "overlap_comm": true,
+    {% endif %}
+    {% if zero_stage == 3 %}
+    "stage3_prefetch_bucket_size": {{ stage3_prefetch_bucket_size | default(5e8) }},
+    "stage3_param_persistence_threshold": {{ stage3_param_persistence_threshold | default(1e6) }},
+    {% endif %}
+    "offload_optimizer": {
+      "device": "{{ offload_optimizer_device | default('none') }}"
+    },
+    "offload_param": {
+      "device": "{{ offload_param_device | default('none') }}"
+    }
+  },
+  "optimizer": {
+    "type": "{{ optimizer_type | default('AdamW') }}",
+    "params": {
+      "lr": {{ learning_rate }},
+      "betas": [{{ beta1 | default(0.9) }}, {{ beta2 | default(0.999) }}],
+      "eps": {{ epsilon | default(1e-8) }},
+      "weight_decay": {{ weight_decay | default(0.01) }}
+    }
+  },
+  "scheduler": {
+    "type": "{{ scheduler_type | default('WarmupDecayLR') }}",
+    "params": {
+      "warmup_min_lr": {{ warmup_min_lr | default(0) }},
+      "warmup_max_lr": {{ learning_rate }},
+      "warmup_num_steps": {{ warmup_steps | default(1000) }},
+      "total_num_steps": {{ total_steps }}
+    }
+  },
+  {% if use_fp16 %}
+  "fp16": {
+    "enabled": true,
+    "loss_scale": 0,
+    "loss_scale_window": 1000,
+    "hysteresis": 2,
+    "min_loss_scale": 1
+  },
+  {% endif %}
+  {% if use_bf16 %}
+  "bf16": {
+    "enabled": true
+  },
+  {% endif %}
+  "wall_clock_breakdown": false
+}
